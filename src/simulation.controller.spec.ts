@@ -7,7 +7,7 @@ import {StartSimulationCommand} from "./commands/start-simulation/start-simulati
 import {Match} from "./model/match";
 import {GetSimulationStateQuery} from "./queries/get-simulation-state.query";
 import {FinishSimulationCommand} from "./commands/finish-simulation.command";
-import {RestartSimulationCommand} from "./commands/restart-simulation.command";
+import {RestartSimulationCommand} from "./commands/restart-simulation/restart-simulation.command";
 
 describe('Simulation controller', () => {
     let simulationController: SimulationController;
