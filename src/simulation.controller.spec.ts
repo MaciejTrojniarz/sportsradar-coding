@@ -5,6 +5,7 @@ import {SimulationResponseDto} from "./dto/simulation-response.dto";
 import {SimulationStatus} from "./model/simulation-status";
 import {StartSimulationCommand} from "./commands/start-simulation.command";
 import {Match} from "./model/match";
+import {GetSimulationStateQuery} from "./queries/get-simulation-state.query";
 
 describe('Simulation controller', () => {
     let simulationController: SimulationController;
@@ -45,7 +46,28 @@ describe('Simulation controller', () => {
             expect(commandBus.execute).toHaveBeenCalledWith(new StartSimulationCommand(name));
             expect(result).toBeInstanceOf(SimulationResponseDto);
             expect(result.id).toBe('sim-1');
-            expect(result.name).toBe('Katar 2023');
+            expect(result.name).toBe(name);
+            expect(result.matches).toBe(matches)
+        });
+    });
+
+
+    describe('GET /:id', () => {
+        it('dispatches GetSimulationStateQuery and returns a SimulationResponseDto', async () => {
+            let name = 'Katar 2023';
+            let id = 'sim-1';
+            let matches = getMatches();
+            let status = SimulationStatus.RUNNING;
+            const sim = { id, name, status, matches};
+            queryBus.execute.mockResolvedValue(sim);
+
+            const result = await simulationController.getState(id);
+
+            expect(queryBus.execute).toHaveBeenCalledWith(expect.any(GetSimulationStateQuery));
+            expect(result).toBeInstanceOf(SimulationResponseDto);
+            expect(result.id).toBe(id);
+            expect(result.name).toBe(name);
+            expect(result.status).toBe(status);
             expect(result.matches).toBe(matches)
         });
     });
