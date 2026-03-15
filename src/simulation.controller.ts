@@ -1,9 +1,11 @@
-import {Controller, Get, HttpCode, HttpStatus, Post} from '@nestjs/common';
+import {Controller, Get, HttpCode, HttpStatus, Param, Post} from '@nestjs/common';
 import {SimulationResponseDto} from "./dto/simulation-response.dto";
 import {StartSimulationDto} from "./dto/start-simulation.dto";
 import {CommandBus, QueryBus} from "@nestjs/cqrs";
 import {StartSimulationCommand} from "./commands/start-simulation.command";
 import {GetSimulationStateQuery} from "./queries/get-simulation-state.query";
+import {FinishSimulationCommand} from "./commands/finish-simulation.command";
+import {RestartSimulationCommand} from "./commands/restart-simulation.command";
 
 @Controller()
 export class SimulationController {
@@ -19,9 +21,21 @@ export class SimulationController {
     return SimulationResponseDto.from(state);
   }
 
-  @Post(':id')
-  async getState(simulationId: string) {
+  @Post(':simulationId')
+  async getState(@Param('simulationId') simulationId: string): Promise<SimulationResponseDto> {
     const state = await this.queryBus.execute(new GetSimulationStateQuery(simulationId));
     return SimulationResponseDto.from(state);
+  }
+
+  @Post(':simulationId/finish')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  finish(@Param('simulationId') simulationId: string): Promise<void> {
+    return this.commandBus.execute(new FinishSimulationCommand(simulationId));
+  }
+
+  @Post(':simulationId/restart')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  restart(@Param('simulationId') simulationId: string): Promise<void> {
+    return this.commandBus.execute(new RestartSimulationCommand(simulationId));
   }
 }

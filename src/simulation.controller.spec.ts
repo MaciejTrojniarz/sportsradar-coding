@@ -6,6 +6,8 @@ import {SimulationStatus} from "./model/simulation-status";
 import {StartSimulationCommand} from "./commands/start-simulation.command";
 import {Match} from "./model/match";
 import {GetSimulationStateQuery} from "./queries/get-simulation-state.query";
+import {FinishSimulationCommand} from "./commands/finish-simulation.command";
+import {RestartSimulationCommand} from "./commands/restart-simulation.command";
 
 describe('Simulation controller', () => {
     let simulationController: SimulationController;
@@ -69,6 +71,34 @@ describe('Simulation controller', () => {
             expect(result.name).toBe(name);
             expect(result.status).toBe(status);
             expect(result.matches).toBe(matches)
+        });
+    });
+
+    describe('POST /:id/finish', () => {
+        it('dispatches FinishSimulationCommand', async () => {
+            // given
+            const id = 'sim-1';
+            commandBus.execute.mockResolvedValue(undefined);
+
+            // when
+            await simulationController.finish(id);
+
+            // then
+            expect(commandBus.execute).toHaveBeenCalledWith(new FinishSimulationCommand(id));
+        });
+    });
+
+    describe('POST /:id/restart', () => {
+        it('dispatches RestartSimulationCommand', async () => {
+            // given
+            const id = 'sim-1';
+            commandBus.execute.mockResolvedValue(undefined);
+
+            // when
+            await simulationController.restart(id);
+
+            // then
+            expect(commandBus.execute).toHaveBeenCalledWith(new RestartSimulationCommand(id));
         });
     });
 
