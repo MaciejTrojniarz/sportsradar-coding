@@ -6,4 +6,5 @@ export interface SimulationState {
     name: string;
     status: SimulationStatus;
     matches: Match[];
+    startedAt: number;
 }
