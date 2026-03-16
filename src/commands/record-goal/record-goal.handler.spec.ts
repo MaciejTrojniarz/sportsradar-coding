@@ -76,4 +76,20 @@ describe('RecordGoalHandler', () => {
     expect(affectedMatch).toBeDefined();
     expect(affectedMatch[published.scoringTeam].score).toBe(1)
   });
+
+  it.each([2, 3, 6])('increments when multiple [%s] goals recorded they all have effect', async (numberOfEvents) => {
+    // given
+    const sim = makeSimulation();
+    repository.findById.mockReturnValue(sim as any);
+
+    // when
+    for(let i = 1; i <= numberOfEvents; i++) {
+      await handler.execute(new RecordGoalCommand(sim.id, i));
+    }
+    // then
+    const totalGoals = sim.matches
+        .flatMap(match => match.home.score + match.away.score)
+        .reduce((sum, score) => sum + score, 0);
+    expect(totalGoals).toBe(numberOfEvents);
+  });
 });
