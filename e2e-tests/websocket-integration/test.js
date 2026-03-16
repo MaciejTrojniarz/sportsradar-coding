@@ -33,12 +33,19 @@ async function run() {
 
         socket.on("simulation:state", (data) => {
             console.log("\n--- SIMULATION STATE ---");
-            console.log(data);
+            console.log(JSON.stringify(data));
+
         });
 
         socket.on("goal:scored", (data) => {
             console.log("\n--- GOAL SCORED! ---");
-            console.log(data);
+            console.log(JSON.stringify(data));
+        });
+
+        socket.on("simulation:finished", (data) => {
+            console.log("\n--- Simulation finished ---");
+            console.log(JSON.stringify(data));
+            process.exit(0); // Exit successfully
         });
 
         socket.on("disconnect", () => {
@@ -60,6 +67,6 @@ run().then(() => {
 
 setTimeout(() => {
         console.log(`\nAutoclosing script after 10 seconds.`);
-        process.exit(0); // Exit successfully
-    }, 10 * 1000
+        process.exit(-1); // Exit with timeout
+    }, 20 * 1000
 )

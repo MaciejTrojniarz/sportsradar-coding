@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { SimulationController } from './simulation.controller';
+import {Module} from '@nestjs/common';
+import {SimulationController} from './simulation.controller';
 import {CqrsModule} from "@nestjs/cqrs";
 import {StartSimulationHandler} from "./commands/start-simulation/start-simulation.handler";
 import {FinishSimulationHandler} from "./commands/finish-simulation/finish-simulation.handler";
@@ -11,33 +11,36 @@ import {SimulationRepository} from "./repository/simulation-repository";
 import {SchedulerRegistry} from "@nestjs/schedule";
 import {GoalScoredHandler} from "./events/goal-scored/goal-scored.handler";
 import {SimulationGateway} from "./simulation.gateway";
+import {SimulationFinishedHandler} from "./events/simulation-finished/simulation-finished.handler";
 
 
 const CommandHandlers = [
-  StartSimulationHandler,
-  FinishSimulationHandler,
-  RestartSimulationHandler,
-  RecordGoalHandler,
+    StartSimulationHandler,
+    FinishSimulationHandler,
+    RestartSimulationHandler,
+    RecordGoalHandler,
 ];
 
 const QueryHandlers = [GetSimulationStateHandler];
 
 const EventHandlers = [
-  SimulationStartedHandler,
-  GoalScoredHandler
+    SimulationStartedHandler,
+    GoalScoredHandler,
+    SimulationFinishedHandler
 ];
 
 
 @Module({
-  imports: [CqrsModule],
-  controllers: [SimulationController],
-  providers: [
-    SimulationRepository,
-    SchedulerRegistry,
-    SimulationGateway,
-    ...CommandHandlers,
-    ...QueryHandlers,
-    ...EventHandlers,
-  ],
+    imports: [CqrsModule],
+    controllers: [SimulationController],
+    providers: [
+        SimulationRepository,
+        SchedulerRegistry,
+        SimulationGateway,
+        ...CommandHandlers,
+        ...QueryHandlers,
+        ...EventHandlers,
+    ],
 })
-export class SimulationModule {}
+export class SimulationModule {
+}
