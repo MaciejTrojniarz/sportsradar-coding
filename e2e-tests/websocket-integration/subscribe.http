@@ -1,0 +1,24 @@
+### Step 1: Create a simulation to get a simulationId
+POST http://localhost:3000/
+Content-Type: application/json
+
+{
+  "name": "WebSocketTestSim"
+}
+
+> {%
+    client.global.set("simulationId", response.body.id);
+    client.log("Created simulation: " + response.body.id);
+%}
+
+### Step 2: Subscribe to simulation state and goal scored events via WebSocket
+# Connects to the /simulation namespace and emits a 'subscribe' event.
+# Expects a 'simulation:state' event back with the current simulation state.
+# Subsequent 'goal:scored' events are emitted automatically as goals happen.
+WEBSOCKET ws://localhost:3000/simulation
+Content-Type: application/json
+
+{
+  "event": "subscribe",
+  "simulationId": "{{simulationId}}"
+}

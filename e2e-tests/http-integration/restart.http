@@ -20,7 +20,7 @@ Accept: application/json
     while (Date.now() < start + delay) {
         // Busy-wait loop to pause execution
     }
-    client.log("Finished waiting 2 seconds...");
+    client.log("Finished waiting 10 seconds...");
 %}
 
 ###

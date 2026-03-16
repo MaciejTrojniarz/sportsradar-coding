@@ -9,6 +9,8 @@ import {GetSimulationStateHandler} from "./query/get-simulation-state.handler";
 import {SimulationStartedHandler} from "./events/simulation-started/simulation-started.handler";
 import {SimulationRepository} from "./repository/simulation-repository";
 import {SchedulerRegistry} from "@nestjs/schedule";
+import {GoalScoredHandler} from "./events/goal-scored/goal-scored.handler";
+import {SimulationGateway} from "./simulation.gateway";
 
 
 const CommandHandlers = [
@@ -21,7 +23,8 @@ const CommandHandlers = [
 const QueryHandlers = [GetSimulationStateHandler];
 
 const EventHandlers = [
-  SimulationStartedHandler
+  SimulationStartedHandler,
+  GoalScoredHandler
 ];
 
 
@@ -31,6 +34,7 @@ const EventHandlers = [
   providers: [
     SimulationRepository,
     SchedulerRegistry,
+    SimulationGateway,
     ...CommandHandlers,
     ...QueryHandlers,
     ...EventHandlers,
