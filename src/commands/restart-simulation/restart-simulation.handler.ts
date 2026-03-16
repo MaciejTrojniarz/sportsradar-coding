@@ -1,5 +1,5 @@
 import {CommandHandler, EventBus, ICommandHandler} from '@nestjs/cqrs';
-import {ConflictException} from '@nestjs/common';
+import {BadRequestException} from '@nestjs/common';
 import { produce } from 'immer';
 
 import {SimulationStartedEvent} from '../../events/simulation-started/simulation-started.event';
@@ -20,7 +20,7 @@ export class RestartSimulationHandler implements ICommandHandler<RestartSimulati
         const simulation = this.repository.findById(command.simulationId);
 
         if (simulation.status !== SimulationStatus.FINISHED) {
-            throw new ConflictException('Simulation must be finished before it can be restarted');
+            throw new BadRequestException('Simulation must be finished before it can be restarted');
         }
 
         const resetMatches: Match[] = simulation.matches.map((match) =>

@@ -1,5 +1,5 @@
 import {EventBus} from '@nestjs/cqrs';
-import {ConflictException, NotFoundException} from '@nestjs/common';
+import {BadRequestException, NotFoundException} from '@nestjs/common';
 import {v4 as uuid} from "uuid";
 
 import {RestartSimulationHandler} from './restart-simulation.handler';
@@ -93,6 +93,6 @@ describe('RestartSimulationHandler', () => {
         // when/then
         await expect(
             handler.execute(new RestartSimulationCommand(simulationId)),
-        ).rejects.toThrow(ConflictException);
+        ).rejects.toThrow(BadRequestException);
     });
 });

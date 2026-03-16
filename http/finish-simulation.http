@@ -1,0 +1,2 @@
+POST http://localhost:3000/{{simulationId}}/finish
+Content-Type: application/json

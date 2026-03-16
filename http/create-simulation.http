@@ -1,0 +1,10 @@
+POST http://localhost:3000/
+Content-Type: application/json
+
+{
+  "name": "TestingSim"
+}
+
+> {%
+  client.global.set("simulationId", response.body.id);
+%}

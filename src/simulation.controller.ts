@@ -1,4 +1,4 @@
-import {Controller, Get, HttpCode, HttpStatus, Param, Post} from '@nestjs/common';
+import {Body, Controller, Get, HttpCode, HttpStatus, Param, Post} from '@nestjs/common';
 import {SimulationResponseDto} from "./dto/simulation-response.dto";
 import {StartSimulationDto} from "./dto/start-simulation.dto";
 import {CommandBus, QueryBus} from "@nestjs/cqrs";
@@ -14,14 +14,14 @@ export class SimulationController {
       private readonly queryBus: QueryBus,
   ) {}
 
-  @Get()
+  @Post()
   @HttpCode(HttpStatus.CREATED)
-  async start(startSimulationRequest: StartSimulationDto): Promise<SimulationResponseDto> {
+  async start(@Body() startSimulationRequest: StartSimulationDto): Promise<SimulationResponseDto> {
     const state = await this.commandBus.execute(new StartSimulationCommand(startSimulationRequest.name));
     return SimulationResponseDto.from(state);
   }
 
-  @Post(':simulationId')
+  @Get(':simulationId')
   async getState(@Param('simulationId') simulationId: string): Promise<SimulationResponseDto> {
     const state = await this.queryBus.execute(new GetSimulationStateQuery(simulationId));
     return SimulationResponseDto.from(state);
