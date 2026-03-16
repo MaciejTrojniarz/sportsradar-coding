@@ -1,95 +1,125 @@
-import { EventBus } from '@nestjs/cqrs';
-import { v4 as uuid } from 'uuid';
+import {EventBus} from '@nestjs/cqrs';
+import {v4 as uuid} from 'uuid';
 
-import { RecordGoalHandler } from './record-goal.handler';
+import {RecordGoalHandler} from './record-goal.handler';
 import {SimulationRepository} from "../../repository/simulation-repository";
 import {SimulationStatus} from "../../model/simulation-status";
 import {RecordGoalCommand} from "./record-goal.command";
 import {GoalScoredEvent} from "../../events/goal-scored/goal-scored.event";
 import {Match} from "../../model/match";
+import {RandomMatchService} from "../../service/random-match-service";
+import {castDraft, produce} from "immer";
+import {SimulationState} from "../../model/simulation-state";
 
 describe('RecordGoalHandler', () => {
-  let handler: RecordGoalHandler;
-  let repository: jest.Mocked<SimulationRepository>;
-  let eventBus: jest.Mocked<EventBus>;
+    let handler: RecordGoalHandler;
+    let repository: jest.Mocked<SimulationRepository>;
+    let randomMatchService: jest.Mocked<RandomMatchService>;
+    let eventBus: jest.Mocked<EventBus>;
 
-  const makeSimulation = () => ({
-    id: uuid(),
-    status: SimulationStatus.RUNNING,
-    matches: [
-      { id: uuid(), home: { name: 'Germany', score: 0 }, away: { name: 'Poland', score: 0 } },
-      { id: uuid(), home: { name: 'Brazil', score: 0 }, away: { name: 'Mexico', score: 0 } },
-      { id: uuid(), home: { name: 'Argentina', score: 0 }, away: { name: 'Uruguay', score: 0 } },
-    ],
-  });
+    beforeEach(() => {
+        repository = {findById: jest.fn(), update: jest.fn()} as any;
+        eventBus = {publish: jest.fn()} as any;
+        randomMatchService = {getRandomSideWithMatch: jest.fn()} as any
+        handler = new RecordGoalHandler(repository, eventBus, randomMatchService);
+    });
 
-  beforeEach(() => {
-    repository = { findById: jest.fn(), update: jest.fn() } as any;
-    eventBus = { publish: jest.fn() } as any;
-    handler = new RecordGoalHandler(repository, eventBus);
-  });
+    describe.each([
+        {matchIndex: 0, side: 'home'},
+        {matchIndex: 0, side: 'away'},
+        {matchIndex: 2, side: 'away'},
+        {matchIndex: 1, side: 'home'}])
+    ('for match $matchIndex and $side side', ({matchIndex, side}: { matchIndex: number, side: 'home' | 'away' }) => {
+        it(`increments score of match ${matchIndex} for ${side} side`, async () => {
+            // given
+            const sim = makeSimulation();
+            repository.findById.mockReturnValue(sim as any);
+            const randomMatch = sim.matches[matchIndex];
+            randomMatchService.getRandomSideWithMatch.mockReturnValue({match: randomMatch, side})
 
-  it('increments score of exactly one team', async () => {
-    // given
-    const sim = makeSimulation();
-    repository.findById.mockReturnValue(sim as any);
+            // when
+            await handler.execute(new RecordGoalCommand(sim.id, 1));
 
-    // when
-    await handler.execute(new RecordGoalCommand(sim.id, 1));
+            // then
+            const updatedMatch = {...randomMatch, [side]: {...randomMatch[side], score: randomMatch[side].score + 1}};
+            expect(getUpdatedSimulation().matches).toContainEqual(updatedMatch);
+        });
 
-    // then
-    const totalGoals = sim.matches
-        .flatMap(match => match.home.score + match.away.score)
-        .reduce((sum, score) => sum + score, 0);
-    expect(totalGoals).toBe(1);
-  });
+        it(`publishes correct GoalScoredEvent for match ${matchIndex} for ${side} side`, async () => {
+            // given
+            const sim = makeSimulation();
+            repository.findById.mockReturnValue(sim as any);
+            const randomMatch = sim.matches[matchIndex];
+            randomMatchService.getRandomSideWithMatch.mockReturnValue({match: randomMatch, side})
 
-  it('publishes GoalScoredEvent with correct simulationId and second', async () => {
-    // given
-    const sim = makeSimulation();
-    repository.findById.mockReturnValue(sim as any);
+            // when
+            await handler.execute(new RecordGoalCommand(sim.id, 3));
 
-    // when
-    await handler.execute(new RecordGoalCommand(sim.id, 3));
+            // then
+            expect(eventBus.publish).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    simulationId: sim.id,
+                    scoringTeam: side,
+                    matchId: randomMatch.id,
+                    second: 3,
+                }),
+            );
+            expect(eventBus.publish).toHaveBeenCalledWith(expect.any(GoalScoredEvent));
+        });
+    });
 
-    // then
-    expect(eventBus.publish).toHaveBeenCalledWith(
-      expect.objectContaining({
-        simulationId: sim.id,
-        second: 3,
-      }),
-    );
-    expect(eventBus.publish).toHaveBeenCalledWith(expect.any(GoalScoredEvent));
-  });
+    describe('update whole simulation when multiple goals occurs', () => {
+        it('updates whole simulation', async () => {
+            // given
+            const sim = makeSimulation();
+            let updatedSim: SimulationState;
 
-  it('publishes GoalScoredEvent with the scoring team and its match', async () => {
-    // given
-    const sim = makeSimulation();
-    repository.findById.mockReturnValue(sim as any);
+            repository.update.mockImplementation((id, update) => {
+                updatedSim = <SimulationState>produce(sim, draft => {
+                    draft.matches = update.matches as Match[]
+                });
+                return updatedSim;
+            })
 
-    // when`
-    await handler.execute(new RecordGoalCommand(sim.id, 5));
+            repository.findById
+                .mockReturnValueOnce(sim as any)
 
-    // then
-    const published = eventBus.publish.mock.calls[0][0] as GoalScoredEvent;
-    const affectedMatch = sim.matches.find(match => match.id === published.matchId) as Match;
-    expect(affectedMatch).toBeDefined();
-    expect(affectedMatch[published.scoringTeam].score).toBe(1)
-  });
+            const randomMatch1 = sim.matches[0];
+            const randomMatch2 = sim.matches[1];
 
-  it.each([2, 3, 6])('increments when multiple [%s] goals recorded they all have effect', async (numberOfEvents) => {
-    // given
-    const sim = makeSimulation();
-    repository.findById.mockReturnValue(sim as any);
+            randomMatchService.getRandomSideWithMatch
+                .mockReturnValueOnce({match: randomMatch1, side: 'home'})
+                .mockReturnValueOnce({match: randomMatch2, side: 'away'})
 
-    // when
-    for(let i = 1; i <= numberOfEvents; i++) {
-      await handler.execute(new RecordGoalCommand(sim.id, i));
-    }
-    // then
-    const totalGoals = sim.matches
-        .flatMap(match => match.home.score + match.away.score)
-        .reduce((sum, score) => sum + score, 0);
-    expect(totalGoals).toBe(numberOfEvents);
-  });
+            // when
+            await handler.execute(new RecordGoalCommand(sim.id, 1));
+
+
+            // given after first goal
+            // @ts-ignore
+            repository.findById.mockReturnValueOnce(updatedSim as any)
+
+            await handler.execute(new RecordGoalCommand(sim.id, 2));
+
+            // then
+            const updatedMatches = getUpdatedSimulation().matches;
+            expect(updatedMatches).toContainEqual({...randomMatch1, home: {...randomMatch1.home, score: randomMatch1.home.score + 1}});
+            expect(updatedMatches).toContainEqual({...randomMatch2, away: {...randomMatch2.away, score: randomMatch2.away.score + 1}});
+        });
+    });
+
+
+    const makeSimulation = () => ({
+        id: uuid(),
+        status: SimulationStatus.RUNNING,
+        matches: [
+            {id: uuid(), home: {name: 'Germany', score: 0}, away: {name: 'Poland', score: 0}},
+            {id: uuid(), home: {name: 'Brazil', score: 0}, away: {name: 'Mexico', score: 0}},
+            {id: uuid(), home: {name: 'Argentina', score: 0}, away: {name: 'Uruguay', score: 0}},
+        ],
+    });
+
+    const getUpdatedSimulation = (): {
+        matches: Match[]
+    } => repository.update.mock.calls[repository.update.mock.calls.length - 1][1] as { matches: Match[] };
 });

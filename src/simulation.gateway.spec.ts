@@ -3,11 +3,13 @@ import { SimulationGateway } from './simulation.gateway';
 import {SimulationRepository} from "./repository/simulation-repository";
 import {SimulationStatus} from "./model/simulation-status";
 import {GoalScoredHandler} from "./events/goal-scored/goal-scored.handler";
+import {SimulationFinishedHandler} from "./events/simulation-finished/simulation-finished.handler";
 
 describe('SimulationGateway', () => {
   let gateway: SimulationGateway;
   let repository: jest.Mocked<SimulationRepository>;
   let goalScoredHandler: jest.Mocked<GoalScoredHandler>;
+  let simulationFinishedHandler: jest.Mocked<SimulationFinishedHandler>;
   let mockServer: { to: jest.Mock };
 
   const simulationId = uuid()
@@ -23,8 +25,9 @@ describe('SimulationGateway', () => {
   beforeEach(() => {
     repository = { findById: jest.fn().mockReturnValue(simulation) } as any;
     goalScoredHandler = { setServer: jest.fn() } as any;
+    simulationFinishedHandler = { setServer: jest.fn() } as any;
 
-    gateway = new SimulationGateway(repository, goalScoredHandler);
+    gateway = new SimulationGateway(repository, goalScoredHandler, simulationFinishedHandler);
 
     mockServer = { to: jest.fn().mockReturnValue({ emit: jest.fn() }) };
     gateway.server = mockServer as any;
@@ -33,6 +36,10 @@ describe('SimulationGateway', () => {
 
   it('passes server reference to GoalScoredHandler on init', () => {
     expect(goalScoredHandler.setServer).toHaveBeenCalledWith(mockServer);
+  });
+
+  it('passes server reference to SimulationFinishedHandler on init', () => {
+    expect(simulationFinishedHandler.setServer).toHaveBeenCalledWith(mockServer);
   });
 
   it('joins client to simulation room and emits simulation:state on subscribe', () => {
