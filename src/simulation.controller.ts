@@ -3,7 +3,7 @@ import {SimulationResponseDto} from "./dto/simulation-response.dto";
 import {StartSimulationDto} from "./dto/start-simulation.dto";
 import {CommandBus, QueryBus} from "@nestjs/cqrs";
 import {StartSimulationCommand} from "./commands/start-simulation/start-simulation.command";
-import {GetSimulationStateQuery} from "./queries/get-simulation-state.query";
+import {GetSimulationStateQuery} from "./query/get-simulation-state.query";
 import {FinishSimulationCommand} from "./commands/finish-simulation/finish-simulation.command";
 import {RestartSimulationCommand} from "./commands/restart-simulation/restart-simulation.command";
 
