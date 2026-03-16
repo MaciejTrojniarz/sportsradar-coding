@@ -6,12 +6,14 @@ import {SimulationRepository} from "../../repository/simulation-repository";
 import {FinishSimulationHandler} from "./finish-simulation.handler";
 import {SimulationStatus} from "../../model/simulation-status";
 import {FinishSimulationCommand} from "./finish-simulation.command";
-import {SimulationFinishedEvent} from "../../events/simulation-finished.event";
+import {SimulationFinishedEvent} from "../../events/simulation-finished/simulation-finished.event";
+import {SchedulerRegistry} from "@nestjs/schedule";
 
 describe('FinishSimulationHandler', () => {
   let handler: FinishSimulationHandler;
   let repository: jest.Mocked<SimulationRepository>;
   let eventBus: jest.Mocked<EventBus>;
+  let schedulerRegistry: jest.Mocked<SchedulerRegistry>;
 
   beforeEach(() => {
     repository = {
@@ -19,7 +21,11 @@ describe('FinishSimulationHandler', () => {
       update: jest.fn(),
     } as any;
     eventBus = { publish: jest.fn() } as any;
-    handler = new FinishSimulationHandler(repository, eventBus);
+    schedulerRegistry = {
+      deleteInterval: jest.fn(),
+      deleteTimeout: jest.fn(),
+    } as any;
+    handler = new FinishSimulationHandler(repository, eventBus, schedulerRegistry);
   });
 
   let id = uuid();
@@ -34,6 +40,8 @@ describe('FinishSimulationHandler', () => {
     await handler.execute(new FinishSimulationCommand(id));
 
     // then
+    expect(schedulerRegistry.deleteInterval).toHaveBeenCalledWith(`goal-interval-${id}`);
+    expect(schedulerRegistry.deleteTimeout).toHaveBeenCalledWith(`finish-timeout-${id}`);
     expect(repository.update).toHaveBeenCalledWith(id, {
       status: SimulationStatus.FINISHED,
     });

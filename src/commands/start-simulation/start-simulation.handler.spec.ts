@@ -2,7 +2,7 @@ import { EventBus } from '@nestjs/cqrs';
 import { HttpStatus } from '@nestjs/common';
 
 import { StartSimulationHandler } from './start-simulation.handler';
-import { SimulationStartedEvent } from '../../events/simulation-started.event';
+import { SimulationStartedEvent } from '../../events/simulation-started/simulation-started.event';
 import {SimulationRepository} from "../../repository/simulation-repository";
 import {SimulationStatus} from "../../model/simulation-status";
 import {StartSimulationCommand} from "./start-simulation.command";

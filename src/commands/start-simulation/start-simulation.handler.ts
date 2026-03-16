@@ -3,7 +3,7 @@ import {HttpException, HttpStatus} from '@nestjs/common';
 import {v4 as uuid} from 'uuid';
 import {StartSimulationCommand} from "./start-simulation.command";
 import {SimulationState} from "../../model/simulation-state";
-import {SimulationStartedEvent} from "../../events/simulation-started.event";
+import {SimulationStartedEvent} from "../../events/simulation-started/simulation-started.event";
 import {SimulationRepository} from "../../repository/simulation-repository";
 const DEFAULT_PAIRS = [
     {home: 'Germany', away: 'Poland'},

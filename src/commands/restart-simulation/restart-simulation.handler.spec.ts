@@ -3,7 +3,7 @@ import {ConflictException, NotFoundException} from '@nestjs/common';
 import {v4 as uuid} from "uuid";
 
 import {RestartSimulationHandler} from './restart-simulation.handler';
-import {SimulationStartedEvent} from '../../events/simulation-started.event';
+import {SimulationStartedEvent} from '../../events/simulation-started/simulation-started.event';
 import {SimulationRepository} from "src/repository/simulation-repository";
 import {SimulationStatus} from "../../model/simulation-status";
 import {RestartSimulationCommand} from "./restart-simulation.command";

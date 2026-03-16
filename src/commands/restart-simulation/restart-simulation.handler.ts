@@ -2,7 +2,7 @@ import {CommandHandler, EventBus, ICommandHandler} from '@nestjs/cqrs';
 import {ConflictException} from '@nestjs/common';
 import { produce } from 'immer';
 
-import {SimulationStartedEvent} from '../../events/simulation-started.event';
+import {SimulationStartedEvent} from '../../events/simulation-started/simulation-started.event';
 import {RestartSimulationCommand} from "./restart-simulation.command";
 import {SimulationRepository} from "../../repository/simulation-repository";
 import {SimulationStatus} from "../../model/simulation-status";
