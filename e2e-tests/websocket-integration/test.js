@@ -55,4 +55,11 @@ async function run() {
 }
 
 // Run the main function
-run().then(() => {});
+run().then(() => {
+});
+
+setTimeout(() => {
+        console.log(`\nAutoclosing script after 10 seconds.`);
+        process.exit(0); // Exit successfully
+    }, 10 * 1000
+)
