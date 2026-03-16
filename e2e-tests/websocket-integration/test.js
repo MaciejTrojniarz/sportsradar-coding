@@ -66,7 +66,7 @@ run().then(() => {
 });
 
 setTimeout(() => {
-        console.log(`\nAutoclosing script after 10 seconds.`);
-        process.exit(-1); // Exit with timeout
-    }, 20 * 1000
+    console.log(`\nAutoclosing script after 10 seconds.`);
+    process.exit(-1); // Exit with timeout
+}, 20 * 1000
 )

@@ -7,11 +7,11 @@ Content-Type: application/json
 }
 
 > {%
-    client.global.set("simulationId", response.body.id);
+    client.global.set("restartScenarioSimulationId", response.body.id);
 %}
 
 ###
-GET http://localhost:3000/{{simulationId}}
+GET http://localhost:3000/{{restartScenarioSimulationId}}
 Accept: application/json
 
 > {%
@@ -24,13 +24,21 @@ Accept: application/json
 %}
 
 ###
-GET http://localhost:3000/{{simulationId}}
+GET http://localhost:3000/{{restartScenarioSimulationId}}
 Accept: application/json
 
-###
-POST http://localhost:3000/{{simulationId}}/restart
-Content-Type: application/json
+> {%
+    client.assert(response.status === 200 && response.body.status === "FINISHED", "Expected the simulation to be finished before restarting");
+%}
 
 ###
-GET http://localhost:3000/{{simulationId}}
+POST http://localhost:3000/{{restartScenarioSimulationId}}/restart
+Content-Type: application/json
+
+> {%
+    client.log("Sent restart request...");
+    client.assert(response.status === 204);
+%}
+###
+GET http://localhost:3000/{{restartScenarioSimulationId}}
 Accept: application/json

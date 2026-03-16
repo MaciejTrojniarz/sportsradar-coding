@@ -30,3 +30,8 @@ Accept: application/json
 ###
 POST http://localhost:3000/{{simulationId}}/restart
 Content-Type: application/json
+
+> {%
+    client.log("Sent restart request...");
+    client.assert(response.status === 400, "Expected a 400 Bad Request response");
+%}

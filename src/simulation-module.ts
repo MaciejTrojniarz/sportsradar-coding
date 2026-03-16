@@ -12,6 +12,7 @@ import {SchedulerRegistry} from "@nestjs/schedule";
 import {GoalScoredHandler} from "./events/goal-scored/goal-scored.handler";
 import {SimulationGateway} from "./simulation.gateway";
 import {SimulationFinishedHandler} from "./events/simulation-finished/simulation-finished.handler";
+import {RandomMatchService} from "./service/random-match-service";
 
 
 const CommandHandlers = [
@@ -37,6 +38,7 @@ const EventHandlers = [
         SimulationRepository,
         SchedulerRegistry,
         SimulationGateway,
+        RandomMatchService,
         ...CommandHandlers,
         ...QueryHandlers,
         ...EventHandlers,
